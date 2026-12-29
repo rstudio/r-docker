@@ -17,8 +17,9 @@ RUN dnf -y update && \
     dnf clean all
 
 # Install TinyTeX
-# Use TeX Live 2025 from historic CTAN to avoid glibc 2.29 requirement in newer binaries.
-# Use the installer with a package list from the same TeX Live release.
+# Newer TeX Live binaries require glibc 2.29.
+# Keep the installer and repository on TeX Live 2025 so the package list matches.
+# The .tinytex file identifies this installation as TinyTeX.
 RUN set -eu; \
     export CTAN_REPO=https://ftp.math.utah.edu/pub/tex/historic/systems/texlive/2025/tlnet-final/; \
     install_dir=$(mktemp -d); \
