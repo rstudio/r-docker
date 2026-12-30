@@ -17,13 +17,22 @@ RUN dnf -y update && \
     dnf clean all
 
 # Install TinyTeX
-# Use TeX Live 2025 from historic CTAN to avoid glibc 2.29 requirement in newer binaries.
-RUN export CTAN_REPO=https://ftp.math.utah.edu/pub/tex/historic/systems/texlive/2025/tlnet-final/ && \
-    wget -qO- "https://tinytex.yihui.org/install-unx.sh" | sh && \
-    /root/.TinyTeX/bin/*/tlmgr path remove && \
-    mv /root/.TinyTeX/ /opt/TinyTeX && \
-    /opt/TinyTeX/bin/*/tlmgr option sys_bin /usr/local/bin && \
-    /opt/TinyTeX/bin/*/tlmgr path add
+# Newer TeX Live binaries require glibc 2.29.
+# Keep the installer and repository on TeX Live 2025 so the package list matches.
+# The .tinytex file identifies this installation as TinyTeX.
+RUN set -eu; \
+    export CTAN_REPO=https://ftp.math.utah.edu/pub/tex/historic/systems/texlive/2025/tlnet-final/; \
+    install_dir=$(mktemp -d); \
+    cd "$install_dir"; \
+    wget https://github.com/rstudio/tinytex-releases/releases/download/v2026.03/installer-unix-v2026.03.tar.gz; \
+    tar -xzf installer-unix-v2026.03.tar.gz; \
+    sh install.sh; \
+    mv texlive /opt/TinyTeX; \
+    touch /opt/TinyTeX/.tinytex; \
+    /opt/TinyTeX/bin/*/tlmgr option sys_bin /usr/local/bin; \
+    /opt/TinyTeX/bin/*/tlmgr path add; \
+    cd /; \
+    rm -rf "$install_dir"
 
 # Install Pandoc
 ARG PANDOC_VERSION=2.19.2

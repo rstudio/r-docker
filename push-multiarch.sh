@@ -17,11 +17,8 @@ source_image_arm64="${BASE_IMAGE}:${VERSION}-${VARIANT}-arm64"
 
 echo "Pushing multiarch image '$target_image' from: $source_image_amd64 and $source_image_arm64"
 
-docker manifest create "$target_image" \
-    --amend "$source_image_amd64" \
-    --amend "$source_image_arm64"
-
-docker manifest push "$target_image"
+docker buildx imagetools create --tag "$target_image" \
+    "$source_image_amd64" "$source_image_arm64"
 
 # Push the patch version alias if applicable, e.g. 4.4-noble.
 # This is skipped if pushing a patch version image, e.g. 4.4.3-noble.
@@ -34,9 +31,6 @@ if [ -f "${VERSION}/${VARIANT}/version.txt" ]; then
 
     echo "Pushing multiarch image '$target_image' from: $source_image_amd64 and $source_image_arm64"
 
-    docker manifest create "$target_image" \
-        --amend "$source_image_amd64" \
-        --amend "$source_image_arm64"
-
-    docker manifest push "$target_image"
+    docker buildx imagetools create --tag "$target_image" \
+        "$source_image_amd64" "$source_image_arm64"
 fi
